@@ -1,0 +1,6 @@
+{
+  "name": "APK Builder",
+  "description": "A web application for configuring and building Android APKs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
