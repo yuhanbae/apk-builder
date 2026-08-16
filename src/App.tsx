@@ -53,6 +53,7 @@ export default function App() {
   const [logs, setLogs] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<'general' | 'web' | 'advanced'>('general');
   const [sourceFile, setSourceFile] = useState<File | null>(null);
+  const [currentBuildId, setCurrentBuildId] = useState<string | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setConfig(prev => ({ ...prev, [e.target.name]: e.target.value }));
@@ -68,6 +69,7 @@ export default function App() {
     setBuildState('building');
     setProgress(10);
     setLogs([]);
+    setCurrentBuildId(null);
     
     try {
       const formData = new FormData();
@@ -84,6 +86,7 @@ export default function App() {
       if (!response.ok) throw new Error('Build request failed');
 
       const { buildId } = await response.json();
+      setCurrentBuildId(buildId);
 
       const eventSource = new EventSource(`/api/build/${buildId}/logs`);
       
@@ -381,15 +384,19 @@ export default function App() {
                 </div>
                 
                 <AnimatePresence>
-                  {buildState === 'success' && (
+                  {buildState === 'success' && currentBuildId && (
                     <motion.div 
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="mt-4 sm:mt-6 flex gap-3"
                     >
-                      <button className="flex-1 bg-white text-black font-black uppercase tracking-widest py-3 sm:py-4 text-xs sm:text-sm transition-transform active:scale-95 flex items-center justify-center gap-2 sm:gap-3">
+                      <a 
+                        href={`/api/build/${currentBuildId}/download`}
+                        download
+                        className="flex-1 bg-white text-black font-black uppercase tracking-widest py-3 sm:py-4 text-xs sm:text-sm transition-transform active:scale-95 flex items-center justify-center gap-2 sm:gap-3"
+                      >
                         <Download className="w-4 h-4 sm:w-5 sm:h-5" /> Download Target APK
-                      </button>
+                      </a>
                     </motion.div>
                   )}
                 </AnimatePresence>
